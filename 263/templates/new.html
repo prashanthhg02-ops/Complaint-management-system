@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}New complaint | ClearDesk{% endblock %}
+{% block content %}
+  <a class="back-link" href="{{ url_for('dashboard') }}">← Back to complaints</a>
+  <section class="form-layout">
+    <div class="form-intro">
+      <p class="eyebrow">COMPLAINT INTAKE</p>
+      <h1>Tell us what happened.</h1>
+      <p class="muted">Share the details below. A tracking reference will be created after submission.</p>
+      <div class="privacy-note"><span>ⓘ</span><p>Your contact details are used to manage this complaint. Please don't include passwords or other sensitive information.</p></div>
+    </div>
+    <form class="panel form-panel" method="post">
+      <div class="form-grid">
+        <label class="field">
+          <span>Your name <b>*</b></span>
+          <input name="name" maxlength="100" required value="{{ form.get('name', '') }}" autocomplete="name">
+        </label>
+        <label class="field">
+          <span>Email address <b>*</b></span>
+          <input name="email" type="email" maxlength="254" required value="{{ form.get('email', '') }}" autocomplete="email">
+        </label>
+        <label class="field">
+          <span>Category <b>*</b></span>
+          <select name="category" required>
+            <option value="">Select a category</option>
+            {% for item in categories %}
+              <option value="{{ item }}" {% if form.get('category') == item %}selected{% endif %}>{{ item }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="field">
+          <span>Priority <b>*</b></span>
+          <select name="priority" required>
+            {% for item in priorities %}
+              <option value="{{ item }}" {% if form.get('priority', 'Medium') == item %}selected{% endif %}>{{ item }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="field full-width">
+          <span>Subject <b>*</b></span>
+          <input name="subject" maxlength="160" required value="{{ form.get('subject', '') }}" placeholder="Summarize your complaint in a few words">
+        </label>
+        <label class="field full-width">
+          <span>Description <b>*</b></span>
+          <textarea name="description" rows="6" maxlength="5000" required placeholder="Include relevant details, dates, and what outcome you are looking for.">{{ form.get('description', '') }}</textarea>
+          <small>Up to 5,000 characters</small>
+        </label>
+      </div>
+      <div class="form-actions">
+        <a class="button button-secondary" href="{{ url_for('dashboard') }}">Cancel</a>
+        <button class="button" type="submit">Submit complaint <span aria-hidden="true">→</span></button>
+      </div>
+    </form>
+  </section>
+{% endblock %}

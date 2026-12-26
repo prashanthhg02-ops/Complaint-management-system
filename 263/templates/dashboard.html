@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Complaints | ClearDesk{% endblock %}
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">OVERVIEW</p>
+      <h1>Complaints</h1>
+      <p class="muted">Review, track, and resolve incoming concerns.</p>
+    </div>
+    <a class="button" href="{{ url_for('new_complaint') }}">＋ Submit complaint</a>
+  </section>
+
+  <section class="stats" aria-label="Complaint totals">
+    {% for label in statuses %}
+      <article class="stat-card">
+        <span class="stat-dot dot-{{ label|lower|replace(' ', '-') }}"></span>
+        <span class="stat-label">{{ label }}</span>
+        <strong>{{ counts.get(label, 0) }}</strong>
+      </article>
+    {% endfor %}
+  </section>
+
+  <section class="panel">
+    <form class="filters" method="get" action="{{ url_for('dashboard') }}">
+      <label class="search-field">
+        <span class="sr-only">Search complaints</span>
+        <span aria-hidden="true">⌕</span>
+        <input type="search" name="q" value="{{ query }}" placeholder="Search reference, name, email, subject">
+      </label>
+      <label>
+        <span class="sr-only">Filter by status</span>
+        <select name="status">
+          <option value="">All statuses</option>
+          {% for item in statuses %}
+            <option value="{{ item }}" {% if selected_status == item %}selected{% endif %}>{{ item }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>
+        <span class="sr-only">Filter by category</span>
+        <select name="category">
+          <option value="">All categories</option>
+          {% for item in categories %}
+            <option value="{{ item }}" {% if selected_category == item %}selected{% endif %}>{{ item }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button class="button button-secondary" type="submit">Filter</button>
+      {% if query or selected_status or selected_category %}
+        <a class="clear-link" href="{{ url_for('dashboard') }}">Clear</a>
+      {% endif %}
+    </form>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Reference</th><th>Complaint</th><th>Submitted by</th>
+            <th>Category</th><th>Priority</th><th>Status</th><th>Received</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in complaints %}
+            <tr>
+              <td><span class="reference">{{ item.reference }}</span></td>
+              <td><a class="complaint-title" href="{{ url_for('complaint_detail', complaint_id=item.id) }}">{{ item.subject }}</a></td>
+              <td><span>{{ item.name }}</span><small class="cell-subtitle">{{ item.email }}</small></td>
+              <td>{{ item.category }}</td>
+              <td><span class="priority priority-{{ item.priority|lower }}">{{ item.priority }}</span></td>
+              <td><span class="status status-{{ item.status|lower|replace(' ', '-') }}">{{ item.status }}</span></td>
+              <td>{{ item.created_at[:10] }}</td>
+              <td><a class="arrow-link" aria-label="Open {{ item.reference }}" href="{{ url_for('complaint_detail', complaint_id=item.id) }}">→</a></td>
+            </tr>
+          {% else %}
+            <tr><td class="empty-state" colspan="8">
+              <span class="empty-icon">○</span>
+              <strong>No complaints found</strong>
+              <span>Try changing your filters or submit a new complaint.</span>
+            </td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="table-footer">Showing {{ complaints|length }} complaint{{ '' if complaints|length == 1 else 's' }}</div>
+  </section>
+{% endblock %}

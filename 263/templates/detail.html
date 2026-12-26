@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ complaint.reference }} | ClearDesk{% endblock %}
+{% block content %}
+  <a class="back-link" href="{{ url_for('dashboard') }}">← Back to complaints</a>
+  <section class="detail-heading">
+    <div>
+      <p class="eyebrow">{{ complaint.reference }} · RECEIVED {{ complaint.created_at[:10] }}</p>
+      <h1>{{ complaint.subject }}</h1>
+      <p class="muted">Last updated {{ complaint.updated_at[:16] }} UTC</p>
+    </div>
+    <span class="status status-large status-{{ complaint.status|lower|replace(' ', '-') }}">{{ complaint.status }}</span>
+  </section>
+  <div class="detail-grid">
+    <section class="panel detail-panel">
+      <div class="section-title"><h2>Complaint details</h2><span class="priority priority-{{ complaint.priority|lower }}">{{ complaint.priority }} priority</span></div>
+      <div class="info-grid">
+        <div><span class="info-label">Submitted by</span><strong>{{ complaint.name }}</strong></div>
+        <div><span class="info-label">Email</span><a href="mailto:{{ complaint.email }}">{{ complaint.email }}</a></div>
+        <div><span class="info-label">Category</span><strong>{{ complaint.category }}</strong></div>
+      </div>
+      <hr>
+      <h3>Description</h3>
+      <p class="description">{{ complaint.description }}</p>
+      {% if complaint.staff_notes %}
+        <hr>
+        <h3>Staff notes</h3>
+        <p class="description">{{ complaint.staff_notes }}</p>
+      {% endif %}
+    </section>
+    <aside class="panel update-panel">
+      <p class="eyebrow">CASE MANAGEMENT</p>
+      <h2>Update complaint</h2>
+      <p class="muted">Change the current status and add an internal note.</p>
+      <form method="post">
+        <label class="field">
+          <span>Status</span>
+          <select name="status" required>
+            {% for item in statuses %}
+              <option value="{{ item }}" {% if complaint.status == item %}selected{% endif %}>{{ item }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="field">
+          <span>Staff notes</span>
+          <textarea name="staff_notes" rows="7" maxlength="5000" placeholder="Add internal progress notes...">{{ complaint.staff_notes }}</textarea>
+          <small>Up to 5,000 characters</small>
+        </label>
+        <button class="button full-button" type="submit">Save changes <span aria-hidden="true">→</span></button>
+      </form>
+    </aside>
+  </div>
+{% endblock %}
